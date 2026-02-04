@@ -1,0 +1,591 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Users, Clock, Plus, Upload, Trash2, Calendar, Search, X, CheckCircle, XCircle, Cloud, Sun, ArrowRight, Star, Trophy } from 'lucide-react';
+
+// --- Components ---
+
+// ไอคอนดอกทานตะวัน (ปรับให้รับขนาดได้)
+const SunflowerLogo = ({ className = "w-12 h-12" }) => (
+  <svg viewBox="0 0 100 100" className={`${className} animate-spin-slow text-yellow-400`}>
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(0 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(45 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(90 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(135 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(180 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(225 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(270 50 50)" />
+    <path d="M50 25 C50 10 70 10 70 25 C70 40 50 40 50 25 Z" fill="currentColor" transform="rotate(315 50 50)" />
+    <circle cx="50" cy="50" r="15" fill="#78350F" />
+  </svg>
+);
+
+// หน้าหลัก (Landing Page) แบบใหม่สำหรับเด็ก
+const LandingPage = ({ onStart }) => (
+  <div className="min-h-screen bg-gradient-to-b from-sky-300 via-sky-200 to-yellow-50 flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
+    
+    {/* ก้อนเมฆตกแต่ง (Animation) */}
+    <div className="absolute top-10 left-[10%] text-white opacity-60 animate-bounce" style={{ animationDuration: '3s' }}>
+        <Cloud size={100} fill="currentColor" />
+    </div>
+    <div className="absolute top-20 right-[15%] text-white opacity-40 animate-bounce" style={{ animationDuration: '4s' }}>
+        <Cloud size={80} fill="currentColor" />
+    </div>
+    <div className="absolute bottom-20 left-[20%] text-white opacity-30 animate-pulse">
+        <Cloud size={120} fill="currentColor" />
+    </div>
+
+    {/* พระอาทิตย์ยิ้มแฉ่ง */}
+    <div className="absolute top-[-50px] right-[-50px] text-yellow-300 opacity-80 animate-spin-slow" style={{ animationDuration: '20s' }}>
+        <Sun size={200} />
+    </div>
+
+    {/* กล่องเนื้อหาหลัก */}
+    <div className="bg-white/90 backdrop-blur-md p-8 md:p-12 rounded-[3rem] shadow-2xl text-center max-w-2xl w-full border-4 border-white transform hover:scale-105 transition-all duration-500 relative z-10">
+      <div className="mb-6 flex justify-center">
+        <div className="p-6 bg-yellow-100 rounded-full shadow-inner animate-spin-slow ring-8 ring-yellow-50">
+             <SunflowerLogo className="w-24 h-24" />
+        </div>
+      </div>
+      
+      <h1 className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-orange-500 mb-2 tracking-tight drop-shadow-sm">
+        Sunflower Class
+      </h1>
+      <p className="text-lg md:text-xl text-gray-500 mb-8 font-medium bg-gray-100 inline-block px-4 py-1 rounded-full">
+        🌻 ห้องเรียนคอมพิวเตอร์แสนสนุก 🌻
+      </p>
+
+      <button 
+        onClick={onStart}
+        className="group relative w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-2xl hover:from-yellow-500 hover:to-orange-500 hover:shadow-xl hover:-translate-y-1 focus:outline-none ring-offset-2 focus:ring-4 ring-yellow-200"
+      >
+        <span className="text-xl md:text-2xl mr-3">เข้าห้องเรียน</span>
+        <ArrowRight className="group-hover:translate-x-1 transition-transform" size={28} />
+        
+        {/* ป้ายเล็กๆ มุมปุ่ม */}
+        <div className="absolute -top-3 -right-2 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full animate-bounce shadow-md">
+            Start! 🚀
+        </div>
+      </button>
+
+      <p className="mt-6 text-sm text-gray-400">
+        ยินดีต้อนรับนักเรียนทุกคน สู่อนาคตแห่งการเรียนรู้
+      </p>
+    </div>
+
+    {/* พื้นหญ้าด้านล่าง */}
+    <div className="absolute bottom-0 w-full h-12 bg-green-400 rounded-t-[50%] scale-150 opacity-80"></div>
+    <div className="absolute bottom-[-20px] w-full h-12 bg-green-500 rounded-t-[50%] scale-125"></div>
+  </div>
+);
+
+// การ์ดแสดงผล Dashboard
+const DashboardCard = ({ title, value, subtext, color, icon: Icon }) => (
+  <div className={`p-6 rounded-3xl text-white shadow-lg transform hover:scale-105 transition-all duration-300 ${color}`}>
+    <div className="flex justify-between items-start">
+      <div>
+        <h3 className="text-lg font-medium opacity-90 mb-1">{title}</h3>
+        <p className="text-4xl lg:text-5xl font-bold mb-2">{value}</p>
+        <p className="text-sm opacity-80 bg-white/20 px-3 py-1 rounded-full inline-block">
+          {subtext}
+        </p>
+      </div>
+      <div className="p-3 bg-white/20 rounded-2xl">
+        <Icon size={32} />
+      </div>
+    </div>
+  </div>
+);
+
+// การ์ดนักเรียน
+const StudentCard = ({ student, onDelete, onAddHours, onUpdateStatus, onAdjustScore, isTopStudent }) => (
+  <div className={`rounded-3xl p-4 shadow-md border-2 transition-all group relative overflow-visible ${
+    student.todayStatus === 'present' ? 'bg-green-50 border-green-400' :
+    student.todayStatus === 'absent' ? 'bg-red-50 border-red-400' :
+    'bg-white border-yellow-100 hover:border-yellow-400'
+  }`}>
+    {/* Top Student Crown */}
+    {isTopStudent && (
+      <div className="absolute -top-4 -left-2 z-20 animate-bounce">
+        <Trophy size={32} className="text-yellow-500 drop-shadow-md" fill="gold" />
+      </div>
+    )}
+
+    <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+      <button 
+        onClick={() => onDelete(student.id)}
+        className="bg-white/80 text-red-500 p-2 rounded-full hover:bg-red-500 hover:text-white transition-colors shadow-sm"
+      >
+        <Trash2 size={16} />
+      </button>
+    </div>
+    
+    <div className="flex flex-col items-center">
+      <div className="w-24 h-24 mb-2 relative">
+        <div className={`w-full h-full rounded-full overflow-hidden border-4 shadow-inner bg-gray-100 ${
+            student.todayStatus === 'present' ? 'border-green-400' :
+            student.todayStatus === 'absent' ? 'border-red-400' :
+            'border-yellow-200'
+        }`}>
+          {student.image ? (
+            <img src={student.image} alt={student.name} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <Users size={32} />
+            </div>
+          )}
+        </div>
+        
+        {/* Badge คะแนน (ดาว) */}
+        <div className="absolute -top-1 -left-1 bg-orange-400 border-2 border-white min-w-[32px] h-8 px-2 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm z-10">
+          <Star size={12} fill="white" className="mr-1"/>
+          {student.score || 0}
+        </div>
+
+        {/* Badge เวลาเรียน */}
+        <div className="absolute bottom-0 right-0 bg-blue-400 border-2 border-white min-w-[32px] h-8 px-2 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm">
+          {student.hours}h
+        </div>
+      </div>
+
+      {/* ปุ่มเช็คชื่อ */}
+      <div className="flex gap-3 mb-2">
+        <button 
+            onClick={() => onUpdateStatus(student.id, 'present')}
+            className={`p-1.5 rounded-full transition-all ${
+                student.todayStatus === 'present' 
+                ? 'bg-green-500 text-white shadow-md scale-110' 
+                : 'bg-gray-100 text-gray-400 hover:bg-green-100 hover:text-green-500'
+            }`}
+            title="มาเรียน"
+        >
+            <CheckCircle size={20} />
+        </button>
+        <button 
+            onClick={() => onUpdateStatus(student.id, 'absent')}
+            className={`p-1.5 rounded-full transition-all ${
+                student.todayStatus === 'absent' 
+                ? 'bg-red-500 text-white shadow-md scale-110' 
+                : 'bg-gray-100 text-gray-400 hover:bg-red-100 hover:text-red-500'
+            }`}
+            title="ขาดเรียน"
+        >
+            <XCircle size={20} />
+        </button>
+      </div>
+      
+      <h3 className="font-bold text-gray-800 text-lg truncate w-full text-center">{student.name}</h3>
+      <p className="text-gray-500 text-sm mb-3">เกรด {student.grade || '-'}</p>
+      
+      {/* Action Buttons Row */}
+      <div className="flex gap-2 w-full">
+        <button 
+            onClick={() => onAddHours(student.id)}
+            disabled={student.todayStatus === 'absent'}
+            className={`flex-1 py-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 transition-all ${
+                student.todayStatus === 'absent'
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                : 'bg-blue-100 text-blue-600 hover:bg-blue-500 hover:text-white'
+            }`}
+        >
+            <Clock size={14} /> เพิ่มเวลา
+        </button>
+        <button 
+            onClick={() => onAdjustScore(student.id)}
+            disabled={student.todayStatus === 'absent'}
+            className={`flex-1 py-2 rounded-xl font-semibold text-xs flex items-center justify-center gap-1 transition-all ${
+                student.todayStatus === 'absent'
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                : 'bg-orange-100 text-orange-600 hover:bg-orange-500 hover:text-white'
+            }`}
+        >
+            <Star size={14} /> ให้คะแนน
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+export default function App() {
+  // --- State ---
+  const [view, setView] = useState('landing');
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [showAddModal, setShowAddModal] = useState(false);
+  
+  // เพิ่ม score ให้กับข้อมูลนักเรียน
+  const [students, setStudents] = useState([
+    { id: 1, name: 'ด.ช. ต้นกล้า', grade: 'ม.1', image: 'https://images.unsplash.com/photo-1540479859555-17af45c78602?w=400&auto=format&fit=crop&q=60', hours: 12, score: 50, history: [{date: '2023-10-01', hours: 2}], todayStatus: 'present' },
+    { id: 2, name: 'ด.ญ. ฟ้าใส', grade: 'ม.2', image: 'https://images.unsplash.com/photo-1596495577886-d920f1fb7238?w=400&auto=format&fit=crop&q=60', hours: 8, score: 35, history: [{date: '2023-10-02', hours: 1}], todayStatus: 'pending' },
+    { id: 3, name: 'ด.ช. ภูเขา', grade: 'ม.1', image: 'https://images.unsplash.com/photo-1596908905631-7fe2dd220d24?w=400&auto=format&fit=crop&q=60', hours: 15, score: 60, history: [{date: '2023-10-05', hours: 3}], todayStatus: 'absent' },
+  ]);
+
+  const [newStudent, setNewStudent] = useState({ name: '', grade: '', image: null });
+  const fileInputRef = useRef(null);
+
+  // --- Calculations ---
+  const totalStudents = students.length;
+  const totalHours = students.reduce((sum, s) => sum + s.hours, 0);
+  const presentCount = students.filter(s => s.todayStatus === 'present').length;
+  const absentCount = students.filter(s => s.todayStatus === 'absent').length;
+  
+  // หาคะแนนสูงสุด
+  const maxScore = Math.max(...students.map(s => s.score || 0));
+
+  // --- Handlers ---
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewStudent({ ...newStudent, image: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAddStudent = (e) => {
+    e.preventDefault();
+    if (!newStudent.name) return;
+
+    const student = {
+      id: Date.now(),
+      name: newStudent.name,
+      grade: newStudent.grade || 'ทั่วไป',
+      image: newStudent.image,
+      hours: 0,
+      score: 0, // เริ่มต้น 0 คะแนน
+      history: [],
+      todayStatus: 'pending'
+    };
+
+    setStudents([...students, student]);
+    setNewStudent({ name: '', grade: '', image: null });
+    setShowAddModal(false);
+  };
+
+  const handleDeleteStudent = (id) => {
+    if (confirm('คุณครูต้องการลบข้อมูลนักเรียนคนนี้ใช่ไหมครับ?')) {
+      setStudents(students.filter(s => s.id !== id));
+    }
+  };
+
+  const handleUpdateStatus = (id, status) => {
+      setStudents(students.map(s => {
+          if (s.id === id) {
+              const newStatus = s.todayStatus === status ? 'pending' : status;
+              return { ...s, todayStatus: newStatus };
+          }
+          return s;
+      }));
+  };
+
+  const handleAddHours = (id) => {
+    const hoursToAdd = prompt('ระบุจำนวนชั่วโมงเรียนที่ต้องการเพิ่ม:');
+    const hours = parseFloat(hoursToAdd);
+    
+    if (!isNaN(hours) && hours > 0) {
+      setStudents(students.map(s => {
+        if (s.id === id) {
+          return {
+            ...s,
+            hours: s.hours + hours,
+            history: [...s.history, { date: new Date().toLocaleDateString('th-TH'), hours: hours }]
+          };
+        }
+        return s;
+      }));
+    }
+  };
+
+  const handleAdjustScore = (id) => {
+    const scoreStr = prompt('ระบุคะแนนที่ต้องการให้ (ใส่เครื่องหมาย - หากต้องการลบ):', '1');
+    const score = parseInt(scoreStr);
+    
+    if (!isNaN(score)) {
+      setStudents(students.map(s => {
+        if (s.id === id) {
+          // คะแนนห้ามติดลบ
+          const newScore = Math.max(0, (s.score || 0) + score);
+          return { ...s, score: newScore };
+        }
+        return s;
+      }));
+    }
+  };
+
+  // --- Views ---
+
+  if (view === 'landing') {
+    return <LandingPage onStart={() => setView('app')} />;
+  }
+
+  const renderDashboard = () => (
+    <div className="space-y-8 animate-fade-in">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <DashboardCard 
+          title="นักเรียนทั้งหมด" 
+          value={totalStudents} 
+          subtext="คน" 
+          color="bg-gradient-to-br from-pink-400 to-rose-400"
+          icon={Users}
+        />
+        <DashboardCard 
+          title="เวลาเรียนรวม" 
+          value={totalHours} 
+          subtext="ชั่วโมง" 
+          color="bg-gradient-to-br from-green-400 to-emerald-500"
+          icon={Clock}
+        />
+        <DashboardCard 
+          title="มาเรียนวันนี้" 
+          value={presentCount} 
+          subtext="คน" 
+          color="bg-gradient-to-br from-blue-400 to-cyan-500"
+          icon={CheckCircle}
+        />
+        <DashboardCard 
+          title="ขาดเรียน" 
+          value={absentCount} 
+          subtext="คน" 
+          color="bg-gradient-to-br from-orange-400 to-red-400"
+          icon={XCircle}
+        />
+      </div>
+
+      <div>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <span className="w-2 h-8 bg-yellow-400 rounded-full"></span>
+            รายชื่อนักเรียน & เช็คชื่อ
+          </h2>
+          <button 
+            onClick={() => setActiveTab('students')}
+            className="text-blue-500 hover:underline font-medium"
+          >
+            ดูรายชื่อทั้งหมด
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {students.map(student => (
+            <StudentCard 
+              key={student.id} 
+              student={student} 
+              onDelete={handleDeleteStudent}
+              onAddHours={handleAddHours}
+              onUpdateStatus={handleUpdateStatus}
+              onAdjustScore={handleAdjustScore}
+              isTopStudent={student.score > 0 && student.score === maxScore}
+            />
+          ))}
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-3xl flex flex-col items-center justify-center p-6 text-gray-400 hover:border-yellow-400 hover:text-yellow-500 hover:bg-yellow-50 transition-all group min-h-[250px]"
+          >
+            <div className="bg-white p-4 rounded-full shadow-sm group-hover:shadow-md mb-2 transition-all">
+              <Plus size={32} />
+            </div>
+            <span className="font-semibold">เพิ่มนักเรียนใหม่</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderHistory = () => (
+    <div className="animate-fade-in bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+      <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <Clock className="text-yellow-500" />
+        ประวัติการเพิ่มชั่วโมงเรียน
+      </h2>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left">
+          <thead className="bg-yellow-50 text-gray-700">
+            <tr>
+              <th className="p-4 rounded-l-xl">วันที่บันทึก</th>
+              <th className="p-4">ชื่อนักเรียน</th>
+              <th className="p-4">จำนวนชั่วโมง</th>
+              <th className="p-4 rounded-r-xl">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody className="text-gray-600">
+            {students.flatMap(s => s.history.map((h, i) => ({...h, studentName: s.name, key: `${s.id}-${i}`})))
+              .sort((a, b) => new Date(b.date) - new Date(a.date)) // เรียงล่าสุดก่อน
+              .map((record) => (
+              <tr key={record.key} className="border-b border-gray-100 hover:bg-gray-50">
+                <td className="p-4">{record.date}</td>
+                <td className="p-4 font-medium text-gray-800">{record.studentName}</td>
+                <td className="p-4">
+                  <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">
+                    +{record.hours} ชม.
+                  </span>
+                </td>
+                <td className="p-4 text-green-500 flex items-center gap-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div> สำเร็จ
+                </td>
+              </tr>
+            ))}
+            {students.every(s => s.history.length === 0) && (
+              <tr>
+                <td colSpan="4" className="p-8 text-center text-gray-400">ยังไม่มีข้อมูลการเรียน</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans selection:bg-yellow-200">
+      {/* Top Navigation Bar */}
+      <nav className="bg-white shadow-sm sticky top-0 z-10 px-4 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView('landing')}>
+            <div className="bg-yellow-100 p-1 rounded-full">
+              <SunflowerLogo />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-800 tracking-tight">Sunflower Class</h1>
+              <p className="text-xs text-gray-500">ระบบจัดการห้องเรียนคอมพิวเตอร์</p>
+            </div>
+          </div>
+          
+          <div className="hidden md:flex gap-1 bg-gray-100 p-1 rounded-2xl">
+            {['dashboard', 'students', 'history'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
+                  activeTab === tab 
+                  ? 'bg-white text-gray-800 shadow-sm' 
+                  : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                {tab === 'dashboard' && 'ภาพรวม'}
+                {tab === 'students' && 'รายชื่อนักเรียน'}
+                {tab === 'history' && 'ประวัติ'}
+              </button>
+            ))}
+          </div>
+
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="bg-yellow-400 text-yellow-900 px-4 py-2 rounded-xl font-bold hover:bg-yellow-500 transition-colors flex items-center gap-2 shadow-sm shadow-yellow-200"
+          >
+            <Plus size={18} /> <span className="hidden sm:inline">เพิ่มนักเรียน</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto p-4 md:p-8">
+        {activeTab === 'dashboard' && renderDashboard()}
+        
+        {activeTab === 'students' && (
+          <div className="animate-fade-in">
+             <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">นักเรียนทั้งหมด ({totalStudents})</h2>
+                 <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18}/>
+                    <input type="text" placeholder="ค้นหาชื่อ..." className="pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-400"/>
+                 </div>
+             </div>
+             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {students.map(student => (
+                  <StudentCard 
+                    key={student.id} 
+                    student={student} 
+                    onDelete={handleDeleteStudent}
+                    onAddHours={handleAddHours}
+                    onUpdateStatus={handleUpdateStatus}
+                    onAdjustScore={handleAdjustScore}
+                    isTopStudent={student.score > 0 && student.score === maxScore}
+                  />
+                ))}
+             </div>
+          </div>
+        )}
+
+        {activeTab === 'history' && renderHistory()}
+      </main>
+
+      {/* Add Student Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl transform transition-all scale-100">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
+                  <Plus size={18} />
+                </div>
+                เพิ่มนักเรียนใหม่
+              </h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X size={24} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddStudent} className="space-y-4">
+              <div className="flex flex-col items-center mb-6">
+                 <div 
+                   onClick={() => fileInputRef.current.click()}
+                   className="w-28 h-28 bg-gray-50 border-2 border-dashed border-gray-300 rounded-full flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:border-yellow-400 hover:bg-yellow-50 hover:text-yellow-600 transition-all overflow-hidden"
+                 >
+                   {newStudent.image ? (
+                     <img src={newStudent.image} alt="Preview" className="w-full h-full object-cover" />
+                   ) : (
+                     <>
+                       <Upload size={24} />
+                       <span className="text-xs mt-1">อัปโหลดรูป</span>
+                     </>
+                   )}
+                 </div>
+                 <input 
+                   type="file" 
+                   ref={fileInputRef} 
+                   className="hidden" 
+                   accept="image/*"
+                   onChange={handleImageUpload}
+                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล</label>
+                <input 
+                  type="text" 
+                  required
+                  value={newStudent.name}
+                  onChange={(e) => setNewStudent({...newStudent, name: e.target.value})}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+                  placeholder="เช่น ด.ช. รักเรียน เขียนโปรแกรม"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">ระดับชั้น</label>
+                <select 
+                  value={newStudent.grade}
+                  onChange={(e) => setNewStudent({...newStudent, grade: e.target.value})}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-all"
+                >
+                  <option value="">เลือกระดับชั้น...</option>
+                  <option value="ป.4">ป.4</option>
+                  <option value="ป.5">ป.5</option>
+                  <option value="ป.6">ป.6</option>
+                  <option value="ม.1">ม.1</option>
+                  <option value="ม.2">ม.2</option>
+                  <option value="ม.3">ม.3</option>
+                </select>
+              </div>
+
+              <button 
+                type="submit" 
+                className="w-full bg-yellow-400 text-yellow-900 font-bold py-3 rounded-xl hover:bg-yellow-500 shadow-lg shadow-yellow-200 transition-all mt-4"
+              >
+                บันทึกข้อมูล
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
